@@ -78,6 +78,11 @@ input[type=search]{font:16px Inter,sans-serif;padding:11px 14px;border:1px solid
 @media(max-width:859px){.screen{height:min(52vh,520px)}.top{padding-top:12px}h1{font-size:32px}.tabs button{padding:0 16px}.hbtns{width:100%;justify-content:space-between}.seq ol{max-height:30vh;overflow-y:auto}}
 .ghf{display:grid;gap:10px}.ghf label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 .ghf input{font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);width:100%}
+@media(max-width:859px){
+ body.editing .stage{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0 4px;margin:0 -4px;padding-inline:4px;box-shadow:0 10px 14px -12px rgba(0,0,0,.45)}
+ body.editing .screen{height:min(36vh,330px);border-radius:16px}body.editing .now{display:none}
+ body.editing .seek{margin-top:6px}body.editing .ctl{margin-top:4px}body.editing .ctl button{min-height:38px}
+ body.editing .markp{margin-top:8px;padding:10px 12px}body.editing .markp .hint{display:none}body.editing .mk{margin-top:6px}}
 .markp{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px}
 .markp .mh{display:flex;justify-content:space-between;align-items:center;gap:10px}.markp .mh b{font-size:17px}
 .mk{display:grid;grid-template-columns:48px 72px auto auto 1fr;gap:6px;align-items:center;margin-top:10px}
@@ -92,7 +97,7 @@ input[type=search]{font:16px Inter,sans-serif;padding:11px 14px;border:1px solid
   <div class="tabs" role="tablist" aria-label="Estilo"><button role="tab" data-s="salsa" aria-selected="false">Salsa</button><button role="tab" data-s="bachata" aria-selected="true">Bachata</button></div></div>
 </header>
 <main class="wrap">
-  <section class="player">
+  <section class="player"><div class="stage">
     <div class="screen"><video id="vid" playsinline loop preload="auto"></video><div class="empty" id="empty" hidden>Elige un paso de la lista</div></div>
     <div class="now"><h2 id="name">Paso</h2><p id="info"></p></div>
     <div class="clips" id="clips" aria-label="Clips de este paso"></div>
@@ -100,10 +105,10 @@ input[type=search]{font:16px Inter,sans-serif;padding:11px 14px;border:1px solid
     <div class="ctl">
       <button class="play" id="play">▶ Ver</button>
       <button data-v=".5">½</button><button data-v=".75">¾</button><button data-v="1" aria-pressed="true">1×</button>
-    </div>
+    </div></div>
     <div class="markp" id="markp" hidden>
       <div class="mh"><b id="mkTitle">Marcar trozos</b><button class="btn" id="mkDone">Cerrar vídeo</button></div>
-      <p class="foot">Pon el vídeo donde empieza el paso y pulsa «Marcar inicio»; luego donde acaba y «Marcar fin».</p>
+      <p class="foot hint">Pon el vídeo donde empieza el paso y pulsa «Marcar inicio»; luego donde acaba y «Marcar fin».</p>
       <div class="mk"><span>Inicio</span><b id="aT">—</b><button data-adj="a,-0.1" aria-label="Inicio una décima antes">−</button><button data-adj="a,0.1" aria-label="Inicio una décima después">+</button><button class="pri" id="setA">Marcar inicio</button></div>
       <div class="mk"><span>Fin</span><b id="bT">—</b><button data-adj="b,-0.1" aria-label="Fin una décima antes">−</button><button data-adj="b,0.1" aria-label="Fin una décima después">+</button><button class="pri" id="setB">Marcar fin</button></div>
       <div class="row"><button id="tryAB" aria-pressed="false">Probar trozo en bucle</button></div>
@@ -116,7 +121,7 @@ input[type=search]{font:16px Inter,sans-serif;padding:11px 14px;border:1px solid
     <div id="stepsSec"><h2 id="ltitle">Pasos de bachata</h2><div id="seqBox"></div>
       <input type="search" id="q" placeholder="Buscar paso…" aria-label="Buscar paso" autocomplete="off"><div id="steps" class="scroller"></div><p class="foot" id="syncLine"></p></div>
     <div id="vidsSec"><div class="seq" id="inbox" hidden></div><div class="vhead"><h2 id="vtitle">Vídeos de bachata</h2><label class="up" id="upl" hidden>+ Añadir vídeo<input type="file" accept="video/*" id="file" hidden></label></div>
-    <p class="foot">Añade un vídeo de clase y pulsa «Marcar trozos» para cortar sus pasos. Los trozos guardados aparecen en la pantalla principal. Todo se guarda en este móvil.</p>
+    <p class="foot">Añade un vídeo de clase y pulsa «Marcar trozos» para cortar sus pasos. Los trozos guardados aparecen en la pantalla principal y, si has conectado GitHub, se suben solos.</p>
     <p class="foot" id="vstat">Cargando tus vídeos…</p><div id="vlist"></div>
     <div class="vhead"><h2>Copia de seguridad</h2></div>
     <p class="foot">Guarda una copia de tus vídeos, trozos y nombres en un archivo, para pasarla a otro móvil o no perderla si borras la app.</p>
