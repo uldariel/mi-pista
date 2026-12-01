@@ -1,0 +1,53 @@
+MI PISTA — app de pasos de salsa y bachata
+==========================================
+
+Esta carpeta es la app completa. Para usarla en el móvil hay que publicarla
+una vez en internet (gratis) y luego instalarla desde Chrome.
+
+
+1. PUBLICARLA (una sola vez, unos 5 minutos)
+--------------------------------------------
+Opción fácil: Netlify
+  1. Descomprime el .zip en el ordenador: tendrás una carpeta "mi-pista".
+  2. Entra en https://app.netlify.com/drop y crea una cuenta gratuita.
+  3. Arrastra la carpeta "mi-pista" entera a la página.
+  4. En unos segundos te da una dirección del tipo https://algo.netlify.app
+     Puedes cambiarla en "Site configuration > Change site name",
+     por ejemplo https://mi-pista-salsa.netlify.app
+
+Alternativa: GitHub Pages (si ya tienes cuenta en GitHub): crea un
+repositorio, sube el contenido de la carpeta y activa Pages en Settings.
+
+
+2. INSTALARLA EN EL MÓVIL
+-------------------------
+  1. Abre tu dirección https://... en Chrome en el Android.
+  2. Menú ⋮ > "Instalar app" (o "Añadir a pantalla de inicio").
+  3. Ábrela una vez con internet: a partir de ahí funciona sin conexión,
+     con los clips incluidos.
+
+
+3. COMPARTIR VÍDEOS CON LA APP
+------------------------------
+Con la app ya instalada, en la galería o en WhatsApp: abre el vídeo,
+toca Compartir y elige "Mi pista". La app se abre, te pregunta si es
+de salsa o de bachata y te lleva a marcar sus trozos.
+(Si "Mi pista" no aparece en la lista de compartir justo después de
+instalarla, espera un par de minutos o reinicia el móvil.)
+
+
+4. TUS DATOS
+------------
+Los vídeos, trozos y nombres se guardan SOLO en ese móvil.
+En "Editar vídeos" > "Exportar copia" guardas un archivo .pista con todo;
+guárdalo en Drive de vez en cuando. Con "Importar copia" lo recuperas
+en ese u otro móvil. Si desinstalas la app o borras los datos de
+Chrome sin copia, se pierden.
+
+
+5. ACTUALIZAR LA APP
+--------------------
+Cuando te prepare una versión nueva, vuelve a arrastrar la carpeta nueva
+en Netlify (en tu sitio: "Deploys" > arrastrar carpeta). Tus vídeos y
+trozos no se tocan. En el móvil, cierra la app del todo y ábrela dos
+veces para que coja la versión nueva.
