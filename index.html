@@ -427,7 +427,8 @@ $('#impFile').addEventListener('change',async e=>{const f=e.target.files[0];e.ta
  for(const[id,v]of data.cfg){const cur=await IDB.get('cfg',id)||{};await IDB.put('cfg',id,{salsa:{...(cur.salsa||{}),...(v.salsa||{})},bachata:{...(cur.bachata||{}),...(v.bachata||{})}})}
  notify('videos');notify('segs');notify('cfg/names');scheduleSync();bk(`Copia importada: ${data.videos.length} vídeos y ${data.segs.length} trozos.`)}
  catch(err){bk('Ese archivo no es una copia válida de Mi pista.')}});
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+ let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded||mode==='edit'&&mk.v)return;reloaded=true;location.reload()})});
 if(/compartido/.test(location.search)){try{history.replaceState(null,'',location.pathname)}catch(e){}}
 setTimeout(checkInbox,300);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkInbox()});
 
