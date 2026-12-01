@@ -16,6 +16,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 body[data-style=bachata]{--ac:#119c8e}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+.sm{display:none}@media(max-width:859px){.sm{display:inline}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;line-height:1.05;margin:0}
 h3{font-size:15px;margin:18px 0 8px}
@@ -79,14 +80,26 @@ input[type=search]{font:16px Inter,sans-serif;padding:11px 14px;border:1px solid
 .ghf{display:grid;gap:10px}.ghf label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 .ghf input{font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);width:100%}
 @media(max-width:859px){
- .stage{background:var(--bg);padding:6px 4px;margin:0 -4px;box-shadow:0 10px 14px -12px rgba(0,0,0,.45)}
- body:not(.editing) .player{position:sticky;top:0;z-index:5}
- body.editing .stage{position:sticky;top:0;z-index:5}
- .screen{height:min(32vh,300px);border-radius:16px}
- .now{margin:8px 2px 0}.now h2{font-size:22px}.now p{font-size:12px;margin:0}
+ /* phone: app layout. Header and player never move; only the list scrolls */
+ body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+ .top{flex:none;padding:10px 14px 8px;gap:8px}.top h1{font-size:26px}.hbtns{flex:1;justify-content:flex-end;flex-wrap:nowrap}
+ #editBtn{flex:none;min-height:40px;padding:0 10px;font-size:14px;white-space:nowrap}.tabs{flex:none;padding:3px}.tabs button{min-height:38px;padding:0 10px;font-size:15px}
+ .top{gap:6px}.top h1{font-size:24px}.hbtns{gap:6px}
+ .lg{display:none}.top h1{white-space:nowrap}
+ .wrap{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:0 12px}
+ .player{flex:none}.list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:28px}
+ .stage{background:var(--bg)}
+ .screen{height:min(34vh,320px);border-radius:16px}
+ .now{margin:6px 2px 0}.now h2{font-size:21px}.now p{font-size:12px;margin:0}
  .clips{flex-wrap:nowrap;overflow-x:auto;margin-top:6px;scrollbar-width:none}.clips button{flex:none;min-height:34px}
- .seek{margin-top:4px}.ctl{margin-top:2px}.ctl button{min-height:38px}
+ .seek{margin-top:2px}.ctl{margin-top:0}.ctl button{min-height:38px}
  .scroller{max-height:none;overflow:visible}
+ .list h2{font-size:24px;margin-bottom:8px}
+ /* editing: list of videos, or the open video with its marking panel */
+ body.editing:not(.marking) .player{display:none}
+ body.editing.marking .list{display:none}
+ body.editing.marking .player{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:24px}
+ body.editing .stage{position:sticky;top:0;z-index:5;box-shadow:0 10px 14px -12px rgba(0,0,0,.45);padding-bottom:4px}
  body.editing .now{display:none}
  body.editing .markp{margin-top:8px;padding:10px 12px}body.editing .markp .hint{display:none}body.editing .mk{margin-top:6px}}
 .markp{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px}
@@ -99,7 +112,7 @@ input[type=search]{font:16px Inter,sans-serif;padding:11px 14px;border:1px solid
 </style></head><body data-style="bachata">
 <header class="top">
   <h1>Mi <span>pista</span></h1>
-  <div class="hbtns"><button class="btn" id="editBtn" hidden>✎ Editar vídeos</button>
+  <div class="hbtns"><button class="btn" id="editBtn" hidden><span class="lg">✎ Editar vídeos</span><span class="sm">✎ Editar</span></button>
   <div class="tabs" role="tablist" aria-label="Estilo"><button role="tab" data-s="salsa" aria-selected="false">Salsa</button><button role="tab" data-s="bachata" aria-selected="true">Bachata</button></div></div>
 </header>
 <main class="wrap">
@@ -182,7 +195,7 @@ function renderSeq(){const box=$('#seqBox');if(!box)return;const L=seqItems();
 function playSeqItem(){const L=seqItems();if(!L.length){stopSeq();return}seqI%=L.length;const{e,g}=L[seqI],c=g.clips[Math.min(e.c,g.clips.length-1)];
  vid.loop=false;vid.muted=true;load(c.src,c.a,c.b,true);$('#empty').hidden=true;
  $('#name').textContent=g.name;$('#info').textContent=`Secuencia · paso ${seqI+1} de ${L.length}`;renderSeq()}
-function startSeq(){if(!seqItems().length)return;seqOn=true;seqI=0;$('#clips').hidden=true;playSeqItem();if(innerWidth<860)$('.player').scrollIntoView({behavior:'smooth'})}
+function startSeq(){if(!seqItems().length)return;seqOn=true;seqI=0;$('#clips').hidden=true;playSeqItem()}
 function stopSeq(){if(!seqOn)return;seqOn=false;vid.muted=false;vid.loop=true;$('#clips').hidden=false;renderSeq();show(false)}
 function seqNext(){seqI++;playSeqItem()}
 $('#seqBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const Lraw=SEQ[style],L=seqItems();
@@ -260,13 +273,13 @@ async function addVideoFile(f,st,open){
 $('#file').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f&&db&&assets)addVideoFile(f,style,true)});
 
 // ---------- marking ----------
-function enterEdit(){if(seqOn){seqOn=false;vid.muted=false;vid.loop=true;$('#clips').hidden=false}mode='edit';document.body.classList.add('editing');$('#editBtn').textContent='← Volver a los pasos';endMark()}
-function exitEdit(){mk.v=null;$('#markp').hidden=true;mode='menu';document.body.classList.remove('editing');$('#editBtn').textContent='✎ Editar vídeos';vid.loop=true;$('#empty').textContent='Elige un paso de la lista';list();show(false);scrollTo({top:0,behavior:'smooth'})}
+function enterEdit(){if(seqOn){seqOn=false;vid.muted=false;vid.loop=true;$('#clips').hidden=false}mode='edit';document.body.classList.add('editing');$('#editBtn').innerHTML='<span class="lg">← Volver a los pasos</span><span class="sm">← Pasos</span>';endMark()}
+function exitEdit(){document.body.classList.remove('marking');mk.v=null;$('#markp').hidden=true;mode='menu';document.body.classList.remove('editing');$('#editBtn').innerHTML='<span class="lg">✎ Editar vídeos</span><span class="sm">✎ Editar</span>';vid.loop=true;$('#empty').textContent='Elige un paso de la lista';list();show(false);if(innerWidth>=860)scrollTo({top:0,behavior:'smooth'})}
 $('#editBtn').addEventListener('click',()=>mode==='edit'?exitEdit():enterEdit());
-function startMark(v){if(mode!=='edit'){mode='edit';document.body.classList.add('editing');$('#editBtn').textContent='← Volver a los pasos'}mk={v,a:null,b:null,edit:null,trying:false};renSeg=null;$('#markp').hidden=false;$('#empty').hidden=true;
+function startMark(v){document.body.classList.add('marking');if(mode!=='edit'){mode='edit';document.body.classList.add('editing');$('#editBtn').innerHTML='<span class="lg">← Volver a los pasos</span><span class="sm">← Pasos</span>'}mk={v,a:null,b:null,edit:null,trying:false};renSeg=null;$('#markp').hidden=false;$('#empty').hidden=true;
  $('#mkTitle').textContent='Marcar trozos: '+v.name;$('#name').textContent=v.name;$('#info').textContent='Vídeo completo';$('#mkName').value='';$('#mkMsg').textContent='';
- if(!URLS[v.asset]){vstat('Este vídeo no está en este móvil.');return}load(URLS[v.asset],0,null,false);vid.loop=false;renderMarks();list();$('.player').scrollIntoView({behavior:'smooth'})}
-function endMark(){mk={v:null,a:null,b:null,edit:null,trying:false};renSeg=null;$('#markp').hidden=true;range={a:0,b:null};vid.pause();vid.removeAttribute('src');delete vid.dataset.src;vid.load();$('#seek').value=0;$('#time').textContent='0:00.0 / 0:00.0';
+ if(!URLS[v.asset]){vstat('Este vídeo no está en este móvil.');return}load(URLS[v.asset],0,null,false);vid.loop=false;renderMarks();list();$('.player').scrollTop=0;if(innerWidth>=860)$('.player').scrollIntoView({behavior:'smooth'})}
+function endMark(){document.body.classList.remove('marking');mk={v:null,a:null,b:null,edit:null,trying:false};renSeg=null;$('#markp').hidden=true;range={a:0,b:null};vid.pause();vid.removeAttribute('src');delete vid.dataset.src;vid.load();$('#seek').value=0;$('#time').textContent='0:00.0 / 0:00.0';
  $('#empty').textContent='Elige un vídeo de la lista y pulsa «Marcar trozos»';$('#empty').hidden=false;$('#name').textContent='Editar vídeos';$('#info').textContent='';list()}
 $('#mkDone').addEventListener('click',endMark);
 function renderMarks(){$('#aT').textContent=num(mk.a)?ft(mk.a):'—';$('#bT').textContent=num(mk.b)?ft(mk.b):'—';
