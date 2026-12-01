@@ -1,6 +1,6 @@
 // Mi pista: keeps the app and the class clips on the phone so it works offline
-const V='mi-pista-v1';
-const CORE=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "clips/ade-40.mp4", "clips/doble-00.mp4", "clips/girof-13.mp4", "clips/girof-51.mp4", "clips/girol-17.mp4", "clips/girol-55.mp4", "clips/lat-08.mp4", "clips/lat-15.mp4", "clips/lat-18.mp4", "clips/lat-32.mp4", "clips/lat-49.mp4", "clips/lat-53.mp4", "clips/lat-57.mp4", "clips/pic-43.mp4", "clips/uno-22.mp4", "clips/uno-61.mp4"];
+const V='mi-pista-v2';
+const CORE=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 async function ranged(req,res){const range=req.headers.get('range');if(!range||res.status!==200)return res;

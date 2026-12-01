@@ -76,6 +76,8 @@ body:not(.editing) #vidsSec,body.editing #stepsSec,body.editing #clips{display:n
 input[type=search]{font:16px Inter,sans-serif;padding:11px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);width:100%;margin:0 0 10px}
 .scroller{max-height:min(48vh,480px);overflow-y:auto;overscroll-behavior:contain;padding-right:2px;border-radius:16px}
 @media(max-width:859px){.screen{height:min(52vh,520px)}.top{padding-top:12px}h1{font-size:32px}.tabs button{padding:0 16px}.hbtns{width:100%;justify-content:space-between}.seq ol{max-height:30vh;overflow-y:auto}}
+.ghf{display:grid;gap:10px}.ghf label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.ghf input{font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);width:100%}
 .markp{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px}
 .markp .mh{display:flex;justify-content:space-between;align-items:center;gap:10px}.markp .mh b{font-size:17px}
 .mk{display:grid;grid-template-columns:48px 72px auto auto 1fr;gap:6px;align-items:center;margin-top:10px}
@@ -112,14 +114,22 @@ input[type=search]{font:16px Inter,sans-serif;padding:11px 14px;border:1px solid
   </section>
   <section class="list">
     <div id="stepsSec"><h2 id="ltitle">Pasos de bachata</h2><div id="seqBox"></div>
-      <input type="search" id="q" placeholder="Buscar paso…" aria-label="Buscar paso" autocomplete="off"><div id="steps" class="scroller"></div></div>
+      <input type="search" id="q" placeholder="Buscar paso…" aria-label="Buscar paso" autocomplete="off"><div id="steps" class="scroller"></div><p class="foot" id="syncLine"></p></div>
     <div id="vidsSec"><div class="seq" id="inbox" hidden></div><div class="vhead"><h2 id="vtitle">Vídeos de bachata</h2><label class="up" id="upl" hidden>+ Añadir vídeo<input type="file" accept="video/*" id="file" hidden></label></div>
     <p class="foot">Añade un vídeo de clase y pulsa «Marcar trozos» para cortar sus pasos. Los trozos guardados aparecen en la pantalla principal. Todo se guarda en este móvil.</p>
     <p class="foot" id="vstat">Cargando tus vídeos…</p><div id="vlist"></div>
     <div class="vhead"><h2>Copia de seguridad</h2></div>
     <p class="foot">Guarda una copia de tus vídeos, trozos y nombres en un archivo, para pasarla a otro móvil o no perderla si borras la app.</p>
     <div class="row"><button id="expBtn">Exportar copia</button><label class="btn up2">Importar copia<input type="file" id="impFile" accept=".pista,application/octet-stream" hidden></label></div>
-    <p class="msg" id="bkMsg" role="status"></p></div>
+    <p class="msg" id="bkMsg" role="status"></p>
+    <div class="vhead"><h2>Sincronizar con GitHub</h2></div>
+    <p class="foot">Guarda tus vídeos y trozos en tu repositorio privado para tenerlos en todos tus dispositivos.</p>
+    <form id="ghForm" class="ghf">
+      <label>Usuario<input type="text" id="ghOwner" value="uldariel" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label>Repositorio<input type="text" id="ghRepo" value="mi-pista-videos" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label>Clave (token)<input type="password" id="ghToken" autocomplete="off" placeholder="github_pat_…"></label>
+      <div class="row"><button class="btn pri" type="submit" id="ghGo">Conectar</button><button type="button" class="btn" id="ghNow" hidden>Sincronizar ahora</button><button type="button" class="btn" id="ghOff" hidden>Desconectar</button></div>
+    </form><p class="msg" id="syncMsg" role="status"></p></div>
   </section>
 </main>
 <script>
@@ -130,18 +140,9 @@ const key=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[“
 const fmt=x=>{x=Math.max(0,Math.floor(x||0));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
 const ft=x=>{x=Math.max(0,x||0);return Math.floor(x/60)+':'+(x%60).toFixed(1).padStart(4,'0')};
 const num=x=>typeof x==='number'&&isFinite(x);
-// built-in clips from the 17 Nov class: [file, start second in the class video]
-const BUILTIN={salsa:[],bachata:[
- {name:'Doble tiempo',clips:[['doble-00',0]]},
- {name:'Básicos laterales',clips:[['lat-08',8],['lat-15',15],['lat-18',18],['lat-32',32],['lat-49',49],['lat-53',53],['lat-57',57]]},
- {name:'Giro arriba follower',clips:[['girof-13',13],['girof-51',51]]},
- {name:'Giro arriba líder',clips:[['girol-17',17],['girol-55',55]]},
- {name:'El “1”',clips:[['uno-22',22],['uno-61',61]]},
- {name:'Básicos adelante',clips:[['ade-40',40]]},
- {name:'Picadas',clips:[['pic-43',43]]}
-]};
+const BUILTIN={salsa:[],bachata:[]};
 const vid=$('#vid');
-let style='bachata',selKey=key('Doble tiempo'),ci=0,speed=1,mode='menu',VIDEOS=[],SEGS=[],db=null,assets=null;
+let style='bachata',selKey='',ci=0,speed=1,mode='menu',VIDEOS=[],SEGS=[],db=null,assets=null;
 let range={a:0,b:null},dragging=false,mk={v:null,a:null,b:null,edit:null,trying:false},confirmDel=null,renVid=null,renSeg=null;
 
 let RN={salsa:{},bachata:{}},renStep=null;
@@ -308,10 +309,11 @@ const subs={},notify=n=>{for(const f of subs[n]||[])f()},uid=()=>Date.now().toSt
 const local={collection:n=>({orderBy(){return this},
   onSnapshot(fn,err){const run=()=>IDB.all(n).then(rows=>fn({metadata:{fromCache:false},docs:rows.map(([id,v])=>({id,data:()=>v})).sort((a,b)=>(a.data().created||0)-(b.data().created||0))}),err);
    (subs[n]=subs[n]||[]).push(run);run();return()=>{}},
-  add:async d=>{const id=uid();await IDB.put(n,id,d);notify(n);return{id}},
-  doc:id=>({update:async d=>{const o=await IDB.get(n,id);if(!o)throw new Error('missing');await IDB.put(n,id,{...o,...d});notify(n)},delete:async()=>{await IDB.del(n,id);notify(n)}})}),
+  add:async d=>{const id=uid();await IDB.put(n,id,{...d,u:Date.now()});notify(n);scheduleSync();return{id}},
+  doc:id=>({update:async d=>{const o=await IDB.get(n,id);if(!o)throw new Error('missing');await IDB.put(n,id,{...o,...d,u:Date.now()});notify(n);scheduleSync()},
+   delete:async()=>{await IDB.del(n,id);const t=await IDB.get('cfg','tombs')||{};t[n+'/'+id]=Date.now();await IDB.put('cfg','tombs',t);notify(n);scheduleSync()}})}),
  doc:p=>{const[n,id]=p.split('/');return{onSnapshot(fn){const run=()=>IDB.get(n,id).then(v=>fn({exists:!!v,data:()=>v}));(subs[p]=subs[p]||[]).push(run);run();return()=>{}},
-  set:async d=>{await IDB.put(n,id,d);notify(p)}}}};
+  set:async d=>{await IDB.put(n,id,{...d,u:Date.now()});notify(p);scheduleSync()}}}};
 const localAssets={upload:async f=>{const id=uid();await IDB.put('blobs',id,f);return{id}},
  delete:async id=>{await IDB.del('blobs',id);if(URLS[id]){URL.revokeObjectURL(URLS[id]);delete URLS[id]}}};
 async function ensureUrls(list){for(const v of list){const a=v.asset;if(a&&!URLS[a]){const b=await IDB.get('blobs',a).catch(()=>null);if(b)URLS[a]=URL.createObjectURL(b)}}}
@@ -322,7 +324,78 @@ async function ensureUrls(list){for(const v of list){const a=v.asset;if(a&&!URLS
  const refresh=()=>{if(renStep)return;list();if(mode==='edit'){if(mk.v&&!renSeg)renderMarks()}else if(seqOn)renderSeq();else show(false,true)};
  try{db.collection('videos').onSnapshot(async s=>{const L=s.docs.map(d=>({...d.data(),id:d.id}));await ensureUrls(L);VIDEOS=L;refresh()},fail);
   db.doc('cfg/names').onSnapshot(d=>{const v=d.exists?d.data():null;RN={salsa:{...(v&&v.salsa||{})},bachata:{...(v&&v.bachata||{})}};if(!renStep)refresh()});
-  db.collection('segs').onSnapshot(s=>{SEGS=s.docs.map(d=>({...d.data(),id:d.id}));refresh()},fail)}catch(e){fail()}})();
+  db.collection('segs').onSnapshot(s=>{SEGS=s.docs.map(d=>({...d.data(),id:d.id}));refresh()},fail)}catch(e){fail()}
+ setTimeout(()=>{renderGh();sync()},400)})();
+
+// ---------- sync with a private GitHub repository ----------
+let GH=null;try{GH=JSON.parse(localStorage.getItem('pista-gh')||'null')}catch(e){}
+let syncing=false,again=false,syncT=0,lastSync=0;
+const syncMsg=m=>{$('#syncMsg').textContent=m;$('#syncLine').textContent=m};
+function scheduleSync(){if(!GH)return;clearTimeout(syncT);syncT=setTimeout(sync,1200)}
+const gh=(path,opt={})=>fetch(`https://api.github.com/repos/${encodeURIComponent(GH.owner)}/${encodeURIComponent(GH.repo)}${path}`,{cache:'no-store',...opt,
+ headers:{Authorization:'Bearer '+GH.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.body?{'Content-Type':'application/json'}:{}),...(opt.headers||{})}});
+async function ghJson(path,opt){const r=await gh(path,opt);if(!r.ok){const e=new Error('gh '+r.status);e.status=r.status;throw e}return r.json()}
+const b64=blob=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]||'');fr.onerror=()=>rej(fr.error);fr.readAsDataURL(blob)});
+const utf8b64=t=>{const b=new TextEncoder().encode(t);let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(s)};
+const enc=path=>path.split('/').map(encodeURIComponent).join('/');
+async function readRemote(){const r=await gh('/contents/data.json',{headers:{Accept:'application/vnd.github.raw'}});
+ if(r.status===404)return{videos:{},segs:{},names:{},tombs:{}};if(!r.ok){const e=new Error('read');e.status=r.status;throw e}
+ const d=await r.json();return{videos:d.videos||{},segs:d.segs||{},names:d.names||{},tombs:d.tombs||{}}}
+function merge(L,R,tombs,col){const out={};for(const id of new Set([...Object.keys(L),...Object.keys(R)])){const l=L[id],r=R[id];
+ const w=l&&r?((l.u||0)>=(r.u||0)?l:r):(l||r);if((tombs[col+'/'+id]||0)>=(w.u||0))continue;out[id]=w}return out}
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const strip=V=>Object.fromEntries(Object.entries(V).map(([id,v])=>{const{asset,...rest}=v;return[id,rest]}));
+async function sync(){if(!GH)return;if(syncing){again=true;return}syncing=true;let ok=false;
+ try{if(!navigator.onLine){syncMsg('Sin conexión: se sincronizará al volver.');return}
+  syncMsg('Sincronizando…');const R=await readRemote();
+  const Lv=Object.fromEntries(await IDB.all('videos')),Ls=Object.fromEntries(await IDB.all('segs')),Ln=await IDB.get('cfg','names')||{},Lt=await IDB.get('cfg','tombs')||{};
+  const tombs={...R.tombs},old=Date.now()-90*864e5;for(const k in Lt)tombs[k]=Math.max(tombs[k]||0,Lt[k]);for(const k in tombs)if(tombs[k]<old)delete tombs[k];
+  const V=merge(Lv,R.videos,tombs,'videos'),S=merge(Ls,R.segs,tombs,'segs'),N=(Ln.u||0)>=(R.names.u||0)?Ln:R.names;
+  for(const id in V){const l=Lv[id];if(l&&l.asset&&V[id]!==l)V[id]={...V[id],asset:l.asset}}
+  let cv=false,cs=false;
+  for(const id in Lv)if(!V[id]){await IDB.del('videos',id);if(Lv[id].asset){await IDB.del('blobs',Lv[id].asset);if(URLS[Lv[id].asset]){URL.revokeObjectURL(URLS[Lv[id].asset]);delete URLS[Lv[id].asset]}}cv=true}
+  for(const id in V)if(!same(V[id],Lv[id])){await IDB.put('videos',id,V[id]);cv=true}
+  for(const id in Ls)if(!S[id]){await IDB.del('segs',id);cs=true}
+  for(const id in S)if(!same(S[id],Ls[id])){await IDB.put('segs',id,S[id]);cs=true}
+  await IDB.put('cfg','tombs',tombs);if(N!==Ln&&N.u){await IDB.put('cfg','names',N);notify('cfg/names')}
+  if(cv)notify('videos');if(cs)notify('segs');
+  // files to add (new local videos) and to remove (videos deleted anywhere)
+  const tree=[];
+  for(const id in V){const v=V[id];if(v.file||!v.asset)continue;const b=await IDB.get('blobs',v.asset);if(!b)continue;
+   syncMsg(`Subiendo «${v.name}» a GitHub…`);const ext=/quicktime/.test(b.type)?'mov':/webm/.test(b.type)?'webm':'mp4',path=`videos/${id}.${ext}`;
+   const bl=await ghJson('/git/blobs',{method:'POST',body:JSON.stringify({content:await b64(b),encoding:'base64'})});
+   tree.push({path,mode:'100644',type:'blob',sha:bl.sha});V[id]={...v,file:path};await IDB.put('videos',id,V[id])}
+  for(const id in R.videos)if(!V[id]&&R.videos[id].file)tree.push({path:R.videos[id].file,mode:'100644',type:'blob',sha:null});
+  const data={videos:strip(V),segs:S,names:N,tombs};
+  if(tree.length||!same(data,{videos:R.videos,segs:R.segs,names:R.names,tombs:R.tombs})){
+   const repo=await ghJson(''),br=repo.default_branch,ref=await ghJson(`/git/ref/heads/${enc(br)}`),base=ref.object.sha,cm=await ghJson(`/git/commits/${base}`);
+   const db2=await ghJson('/git/blobs',{method:'POST',body:JSON.stringify({content:utf8b64(JSON.stringify({app:'mi-pista',v:1,updated:new Date().toISOString(),...data},null,1)),encoding:'base64'})});
+   const t=await ghJson('/git/trees',{method:'POST',body:JSON.stringify({base_tree:cm.tree.sha,tree:[{path:'data.json',mode:'100644',type:'blob',sha:db2.sha},...tree]})});
+   const c=await ghJson('/git/commits',{method:'POST',body:JSON.stringify({message:'Mi pista: cambios desde el móvil',tree:t.sha,parents:[base]})});
+   const up=await gh(`/git/refs/heads/${enc(br)}`,{method:'PATCH',body:JSON.stringify({sha:c.sha})});
+   if(up.status===422){again=true;return}if(!up.ok){const e=new Error('ref');e.status=up.status;throw e}}
+  // download videos this device does not have yet
+  const need=Object.entries(V).filter(([id,v])=>v.file&&!v.asset);let n=0;
+  for(const[id,v]of need){n++;syncMsg(`Descargando vídeos de GitHub ${n}/${need.length}…`);
+   const r=await gh('/contents/'+enc(v.file),{headers:{Accept:'application/vnd.github.raw'}});if(!r.ok)continue;
+   const b=await r.blob(),asset='gh_'+id;await IDB.put('blobs',asset,b);const cur=await IDB.get('videos',id);if(cur){await IDB.put('videos',id,{...cur,asset});notify('videos')}}
+  ok=true;lastSync=Date.now()}
+ catch(e){syncMsg(e.status===401?'La clave de GitHub no es válida o ha caducado.':e.status===404?'No encuentro el repositorio: revisa el nombre y los permisos de la clave.':e.status===409?'El repositorio está vacío: créalo con un README.':'No se pudo sincronizar. Se reintentará más tarde.')}
+ finally{syncing=false;if(ok)syncMsg('Sincronizado con GitHub · '+new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'}));if(again){again=false;scheduleSync()}}}
+addEventListener('online',()=>scheduleSync());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&GH&&Date.now()-lastSync>30000)scheduleSync()});
+function renderGh(){const on=!!GH;$('#ghOwner').value=GH?.owner||$('#ghOwner').value;$('#ghRepo').value=GH?.repo||$('#ghRepo').value;
+ $('#ghToken').value='';$('#ghToken').placeholder=on?'Clave guardada (••••)':'github_pat_…';$('#ghOff').hidden=!on;$('#ghNow').hidden=!on;$('#ghGo').textContent=on?'Guardar cambios':'Conectar';
+ if(!on){$('#syncMsg').textContent='No conectado: tus vídeos solo están en este móvil.';$('#syncLine').textContent=''}}
+$('#ghForm').addEventListener('submit',async e=>{e.preventDefault();const owner=$('#ghOwner').value.trim(),repo=$('#ghRepo').value.trim(),token=$('#ghToken').value.trim()||GH?.token;
+ if(!owner||!repo||!token){$('#syncMsg').textContent='Rellena usuario, repositorio y clave.';return}
+ const prev=GH;GH={owner,repo,token};$('#syncMsg').textContent='Comprobando…';
+ try{const info=await ghJson('');if(!info.private){GH=prev;$('#syncMsg').textContent='Ese repositorio es público: hazlo privado en GitHub (Settings) para proteger los vídeos de la clase.';return}
+  if(info.permissions&&!info.permissions.push){GH=prev;$('#syncMsg').textContent='La clave no tiene permiso de escritura (Contents: Read and write).';return}
+  try{localStorage.setItem('pista-gh',JSON.stringify(GH))}catch(x){}renderGh();sync()}
+ catch(err){GH=prev;$('#syncMsg').textContent=err.status===401?'La clave no es válida.':'No encuentro ese repositorio con esa clave.'}});
+$('#ghOff').addEventListener('click',()=>{GH=null;try{localStorage.removeItem('pista-gh')}catch(e){}renderGh()});
+$('#ghNow').addEventListener('click',()=>sync());
 
 // ---------- videos shared from other apps (Android share sheet) ----------
 let INBOX=[];
@@ -352,7 +425,7 @@ $('#impFile').addEventListener('change',async e=>{const f=e.target.files[0];e.ta
  for(const x of data.files){await IDB.put('blobs',x.asset,new Blob([f.slice(off,off+x.size)],{type:x.type}));off+=x.size}
  for(const[id,v]of data.videos)await IDB.put('videos',id,v);for(const[id,v]of data.segs)await IDB.put('segs',id,v);
  for(const[id,v]of data.cfg){const cur=await IDB.get('cfg',id)||{};await IDB.put('cfg',id,{salsa:{...(cur.salsa||{}),...(v.salsa||{})},bachata:{...(cur.bachata||{}),...(v.bachata||{})}})}
- notify('videos');notify('segs');notify('cfg/names');bk(`Copia importada: ${data.videos.length} vídeos y ${data.segs.length} trozos.`)}
+ notify('videos');notify('segs');notify('cfg/names');scheduleSync();bk(`Copia importada: ${data.videos.length} vídeos y ${data.segs.length} trozos.`)}
  catch(err){bk('Ese archivo no es una copia válida de Mi pista.')}});
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 if(/compartido/.test(location.search)){try{history.replaceState(null,'',location.pathname)}catch(e){}}

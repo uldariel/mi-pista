@@ -23,8 +23,8 @@ repositorio, sube el contenido de la carpeta y activa Pages en Settings.
 -------------------------
   1. Abre tu dirección https://... en Chrome en el Android.
   2. Menú ⋮ > "Instalar app" (o "Añadir a pantalla de inicio").
-  3. Ábrela una vez con internet: a partir de ahí funciona sin conexión,
-     con los clips incluidos.
+  3. Conecta GitHub (ver punto 4) con internet: se descargan tus vídeos
+     y a partir de ahí funciona sin conexión.
 
 
 3. COMPARTIR VÍDEOS CON LA APP
@@ -36,13 +36,14 @@ de salsa o de bachata y te lleva a marcar sus trozos.
 instalarla, espera un par de minutos o reinicia el móvil.)
 
 
-4. TUS DATOS
-------------
-Los vídeos, trozos y nombres se guardan SOLO en ese móvil.
-En "Editar vídeos" > "Exportar copia" guardas un archivo .pista con todo;
-guárdalo en Drive de vez en cuando. Con "Importar copia" lo recuperas
-en ese u otro móvil. Si desinstalas la app o borras los datos de
-Chrome sin copia, se pierden.
+4. TUS DATOS Y GITHUB
+---------------------
+Los vídeos y trozos se guardan en el móvil y, si conectas GitHub en
+"Editar vídeos" > "Sincronizar con GitHub", también en tu repositorio
+PRIVADO mi-pista-videos. Así los tienes en todos tus dispositivos.
+Necesitas una clave (token) de GitHub con permiso "Contents: Read and
+write" solo para ese repositorio.
+"Exportar copia" sigue disponible como copia extra.
 
 
 5. ACTUALIZAR LA APP
