@@ -408,7 +408,7 @@ async function sync(){if(!GH)return;if(syncing){again=true;return}syncing=true;l
 addEventListener('online',()=>scheduleSync());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&GH&&Date.now()-lastSync>30000)scheduleSync()});
 function renderGh(){const on=!!GH;$('#ghOwner').value=GH?.owner||$('#ghOwner').value;$('#ghRepo').value=GH?.repo||$('#ghRepo').value;
- $('#ghToken').value='';$('#ghToken').placeholder=on?'Clave guardada (••••)':'github_pat_…';$('#ghOff').hidden=!on;$('#ghNow').hidden=!on;$('#ghGo').textContent=on?'Guardar cambios':'Conectar';
+ if(on)$('#ghToken').value='';$('#ghToken').placeholder=on?'Clave guardada (••••)':'github_pat_…';$('#ghOff').hidden=!on;$('#ghNow').hidden=!on;$('#ghGo').textContent=on?'Guardar cambios':'Conectar';
  if(!on){$('#syncMsg').textContent='No conectado: tus vídeos solo están en este móvil.';$('#syncLine').textContent=''}}
 $('#ghForm').addEventListener('submit',async e=>{e.preventDefault();const owner=$('#ghOwner').value.trim(),repo=$('#ghRepo').value.trim(),token=$('#ghToken').value.trim()||GH?.token;
  if(!owner||!repo||!token){$('#syncMsg').textContent='Rellena usuario, repositorio y clave.';return}
